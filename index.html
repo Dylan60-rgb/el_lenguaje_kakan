@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desafio Cacan - Juego Escolar</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #2c1d11;
+      color: #f4e8d1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 15px;
+      position: relative;
+    }
+
+    /* Botón de silencio en la esquina superior derecha */
+    .mute-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      background: #3e2a1d;
+      border: 2px solid #e2a85c;
+      color: #ffd180;
+      font-size: 0.85rem;
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 1000;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      margin-top: 10px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #e2a85c;
+      margin-bottom: 5px;
+    }
+
+    p {
+      font-size: 0.95rem;
+      color: #d1b89d;
+    }
+
+    .section {
+      width: 100%;
+      max-width: 500px;
+      background: #3e2a1d;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #8c5a32;
+      margin-bottom: 15px;
+    }
+
+    /* Memotest Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 400px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .card {
+      background-color: #5c3a21;
+      border: 2px solid #8c5a32;
+      border-radius: 8px;
+      height: 75px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 5px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card.hidden { background: #8c5a32; color: transparent; }
+    .card.hidden::after { content: "?"; font-size: 1.4rem; color: #ffd180; }
+    .card.flipped { background-color: #3e2723; color: #fff; border-color: #ffb74d; }
+    .card.matched { background-color: #2e7d32; border-color: #81c784; color: #fff; cursor: default; }
+
+    .sentence-box {
+      background: #2c1d11;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    select {
+      background: #5c3a21;
+      color: #ffd180;
+      border: 1px solid #e2a85c;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin: 3px 0;
+    }
+
+    button.btn-action {
+      width: 100%;
+      padding: 10px;
+      background: #e2a85c;
+      color: #2c1d11;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button.btn-action:hover { background: #ffb74d; }
+    .hidden-section { display: none; }
+
+    ul { list-style: none; }
+    li { background: #2c1d11; padding: 6px 10px; margin: 4px 0; border-radius: 4px; border-left: 3px solid #e2a85c; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Boton de Mute -->
+  <button id="muteBtn" class="mute-btn" onclick="toggleMute()">Audio: ON</button>
+
+  <!-- Audio Oculto -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+
+  <header>
+    <h1>Aprende Cacan</h1>
+    <p>Proyecto del Glosario Interactivo</p>
+  </header>
+
+  <!-- NIVEL 1 -->
+  <div class="section" id="nivel1">
+    <h2 style="color: #e2a85c; font-size: 1.2rem;">Nivel 1: Memotest de Palabras</h2>
+    <p>Encontra las 4 parejas de palabras en cacan y su significado.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- NIVEL 2 -->
+  <div class="section hidden-section" id="nivel2">
+    <h2 style="color: #e2a85c; font-size: 1.2rem;">Nivel 2: Completa las Oraciones</h2>
+    <p style="margin-bottom: 10px;">Elegi la palabra correcta en cacan:</p>
+
+    <div class="sentence-box">
+      1. Salio el 
+      <select id="n2_o1">
+        <option value="">--Elegir--</option>
+        <option value="Inti">Inti</option>
+        <option value="Killa">Killa</option>
+        <option value="Pukara">Pukara</option>
+      </select> 
+      y ilumino todo el valle. <i>(Sol)</i>
+    </div>
+
+    <div class="sentence-box">
+      2. El pueblo se reunio en la 
+      <select id="n2_o2">
+        <option value="">--Elegir--</option>
+        <option value="Chaya">Chaya</option>
+        <option value="Pukara">Pukara</option>
+        <option value="Yacampis">Yacampis</option>
+      </select> 
+      para estar seguros. <i>(Fortaleza)</i>
+    </div>
+
+    <div class="sentence-box">
+      3. Celebraron la gran 
+      <select id="n2_o3">
+        <option value="">--Elegir--</option>
+        <option value="Kakan">Kakan</option>
+        <option value="Chaya">Chaya</option>
+        <option value="Killa">Killa</option>
+      </select> 
+      con bailes. <i>(Festejo)</i>
+    </div>
+
+    <button class="btn-action" onclick="verificarNivel2()">Verificar Nivel 2</button>
+  </div>
+
+  <!-- NIVEL 3 -->
+  <div class="section hidden-section" id="nivel3">
+    <h2 style="color: #e2a85c; font-size: 1.2rem;">Nivel 3: Trivia de Significados</h2>
+    <p style="margin-bottom: 10px;">Demostra que significa cada termino:</p>
+
+    <div class="sentence-box">
+      ¿Que significa la palabra <b>"Kakan"</b>?
+      <br>
+      <select id="n3_o1">
+        <option value="">--Elegir--</option>
+        <option value="Agua">Agua o Rio</option>
+        <option value="Lengua">Lengua o Idioma</option>
+        <option value="Montana">Montana alta</option>
+      </select>
+    </div>
+
+    <div class="sentence-box">
+      ¿Quienes son los <b>"Yacampis"</b>?
+      <br>
+      <select id="n3_o2">
+        <option value="">--Elegir--</option>
+        <option value="GenteAgua">Gente del agua</option>
+        <option value="GenteFuego">Gente del fuego</option>
+        <option value="Cazadores">Cazadores</option>
+      </select>
+    </div>
+
+    <button class="btn-action" onclick="verificarNivel3()">Verificar Nivel 3</button>
+  </div>
+
+  <!-- NIVEL 4 -->
+  <div class="section hidden-section" id="nivel4">
+    <h2 style="color: #e2a85c; font-size: 1.2rem;">Nivel 4: Creal tu Historia</h2>
+    <p style="margin-bottom: 10px;">Arma el relato final para la exposicion:</p>
+
+    <div class="sentence-box">
+      Habia una vez en la 
+      <select id="n4_o1">
+        <option value="">--Elegir--</option>
+        <option value="Pukara">Pukara</option>
+        <option value="Inti">Inti</option>
+      </select>
+      un grupo de personas conocidas como los 
+      <select id="n4_o2">
+        <option value="">--Elegir--</option>
+        <option value="Yacampis">Yacampis</option>
+        <option value="Chaya">Chaya</option>
+      </select>.
+      Ellos hablaban la hermosa lengua 
+      <select id="n4_o3">
+        <option value="">--Elegir--</option>
+        <option value="Kakan">Kakan</option>
+        <option value="Pukara">Pukara</option>
+      </select>.
+    </div>
+
+    <button class="btn-action" onclick="verificarNivel4()">Finalizar Juego</button>
+  </div>
+
+  <!-- GLOSARIO FINAL -->
+  <div class="section hidden-section" id="glosarioFinal">
+    <h2 style="color: #81c784; text-align: center;">Juego Completado</h2>
+    <p style="text-align: center; margin-bottom: 10px;">Glosario oficial para la clase de la Profe Marce:</p>
+    <ul>
+      <li><b>Kakan:</b> Lengua / Idioma</li>
+      <li><b>Pukara:</b> Fortaleza / Pueblo</li>
+      <li><b>Inti:</b> Sol</li>
+      <li><b>Chaya:</b> Festejo / Llegada</li>
+      <li><b>Yacampis:</b> Gente del agua</li>
+    </ul>
+  </div>
+
+  <script>
+    // --- CONTROL DE MUSICA DE FONDO ---
+    const bgMusic = document.getElementById('bgMusic');
+    const muteBtn = document.getElementById('muteBtn');
+    
+    // Volumen suave (15%)
+    bgMusic.volume = 0.15;
+
+    function startMusic() {
+      bgMusic.play().then(() => {
+        document.removeEventListener('click', startMusic);
+        document.removeEventListener('touchstart', startMusic);
+      }).catch(e => console.log("Esperando interaccion..."));
+    }
+
+    document.addEventListener('click', startMusic);
+    document.addEventListener('touchstart', startMusic);
+
+    function toggleMute() {
+      bgMusic.muted = !bgMusic.muted;
+      muteBtn.textContent = bgMusic.muted ? 'Audio: OFF' : 'Audio: ON';
+    }
+
+    // --- EFECTOS DE SONIDO DEL JUEGO ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'hit') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } else if (type === 'miss') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.2);
+      } else if (type === 'level') {
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.frequency.setValueAtTime(freq, now + idx * 0.1);
+          g.gain.setValueAtTime(0.2, now + idx * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.3);
+          o.start(now + idx * 0.1);
+          o.stop(now + idx * 0.1 + 0.3);
+        });
+      }
+    }
+
+    // --- LOGICA DEL JUEGO ---
+    const baseWords = [
+      { cacan: "Kakan", espanol: "Lengua" },
+      { cacan: "Pukara", espanol: "Fortaleza" },
+      { cacan: "Inti", espanol: "Sol" },
+      { cacan: "Chaya", espanol: "Festejo" }
+    ];
+
+    let cardsData = [];
+    let flippedCards = [];
+    let matchedCount = 0;
+    let lockBoard = false;
+
+    function initGame() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      cardsData = [];
+
+      baseWords.forEach((item, index) => {
+        cardsData.push({ text: item.cacan, pairId: index });
+        cardsData.push({ text: item.espanol, pairId: index });
+      });
+
+      cardsData.sort(() => Math.random() - 0.5);
+
+      cardsData.forEach((data, i) => {
+        const card = document.createElement('div');
+        card.classList.add('card', 'hidden');
+        card.dataset.pairId = data.pairId;
+        card.dataset.text = data.text;
+        card.addEventListener('click', handleCardClick);
+        grid.appendChild(card);
+      });
+    }
+
+    function handleCardClick() {
+      if (lockBoard || this.classList.contains('matched') || !this.classList.contains('hidden')) return;
+
+      this.classList.remove('hidden');
+      this.classList.add('flipped');
+      this.textContent = this.dataset.text;
+      flippedCards.push(this);
+
+      if (flippedCards.length === 2) {
+        if (flippedCards[0].dataset.pairId === flippedCards[1].dataset.pairId) {
+          playSound('hit');
+          flippedCards[0].classList.add('matched');
+          flippedCards[1].classList.add('matched');
+          matchedCount++;
+          flippedCards = [];
+          if (matchedCount === baseWords.length) {
+            setTimeout(() => {
+              playSound('level');
+              alert("¡Nivel 1 Superado! Pasamos al Nivel 2");
+              document.getElementById('nivel2').classList.remove('hidden-section');
+            }, 300);
+          }
+        } else {
+          playSound('miss');
+          lockBoard = true;
+          setTimeout(() => {
+            flippedCards.forEach(c => { c.classList.remove('flipped'); c.classList.add('hidden'); c.textContent = ''; });
+            flippedCards = [];
+            lockBoard = false;
+          }, 800);
+        }
+      }
+    }
+
+    function verificarNivel2() {
+      const o1 = document.getElementById('n2_o1').value;
+      const o2 = document.getElementById('n2_o2').value;
+      const o3 = document.getElementById('n2_o3').value;
+
+      if (o1 === "Inti" && o2 === "Pukara" && o3 === "Chaya") {
+        playSound('level');
+        alert("¡Bien hecho chicos! Nivel 2 completado. Pasamos al Nivel 3");
+        document.getElementById('nivel3').classList.remove('hidden-section');
+      } else {
+        playSound('miss');
+        alert("Revisen las respuestas del Nivel 2 e intenten de nuevo.");
+      }
+    }
+
+    function verificarNivel3() {
+      const o1 = document.getElementById('n3_o1').value;
+      const o2 = document.getElementById('n3_o2').value;
+
+      if (o1 === "Lengua" && o2 === "GenteAgua") {
+        playSound('level');
+        alert("¡Excelente chicos! Nivel 3 superado. Vamos al nivel final");
+        document.getElementById('nivel4').classList.remove('hidden-section');
+      } else {
+        playSound('miss');
+        alert("Revisen los significados en el Nivel 3.");
+      }
+    }
+
+    function verificarNivel4() {
+      const o1 = document.getElementById('n4_o1').value;
+      const o2 = document.getElementById('n4_o2').value;
+      const o3 = document.getElementById('n4_o3').value;
+
+      if (o1 === "Pukara" && o2 === "Yacampis" && o3 === "Kakan") {
+        playSound('level');
+        alert("¡FELICITACIONES CHICOS! Completaron los 4 niveles del juego con exito.");
+        document.getElementById('glosarioFinal').classList.remove('hidden-section');
+      } else {
+        playSound('miss');
+        alert("Revisen las palabras de la historia del Nivel 4.");
+      }
+    }
+
+    initGame();
+  </script>
+</body>
+</html>
